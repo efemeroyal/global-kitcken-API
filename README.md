@@ -15,6 +15,7 @@ A RESTful API for managing a digital cookbook — create, read, update, and dele
 - Category-based filtering with a database index for fast lookups
 - Schema-level validation (required fields, enums, type checks, min values)
 - **Input sanitization & validation** — XSS prevention via escaping, type checking, length limits
+- **CORS enabled** — Secure cross-origin requests from approved frontend origins
 - Global error handler — server never crashes on bad input
 - Layered architecture: Routes → Controllers → Services → Models
 - Non-blocking async/await for all database operations
@@ -172,6 +173,28 @@ All user inputs are validated and sanitized before reaching the database:
   ]
 }
 ```
+
+## CORS Configuration
+
+Cross-Origin Resource Sharing (CORS) is enabled to allow frontend applications from approved origins to make requests to this API:
+
+**Allowed by default:**
+
+- `http://localhost:3000` — Common backend/server port
+- `http://localhost:5173` — Vite development server
+
+**Custom origins:**
+Set the `ALLOWED_ORIGINS` environment variable with comma-separated URLs:
+
+```
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173,https://example.com
+```
+
+**Allowed methods:** `GET`, `POST`, `PATCH`, `DELETE`, `OPTIONS`
+
+**Allowed headers:** `Content-Type`, `Authorization`
+
+Credentials are enabled for cookie-based authentication.
 
 ## Project Structure
 
