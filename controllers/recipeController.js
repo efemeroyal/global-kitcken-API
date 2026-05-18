@@ -1,5 +1,5 @@
-const recipeService = require('../services/recipeService');
-const asyncWrapper = require('../middleware/asyncWrapper');
+const recipeService = require("../services/recipeService");
+const asyncWrapper = require("../middleware/asyncWrapper");
 
 /**
  * GET /recipes
@@ -55,7 +55,9 @@ const deleteRecipe = asyncWrapper(async (req, res, next) => {
     error.statusCode = 404;
     return next(error);
   }
-  res.status(200).json({ success: true, message: 'Recipe deleted successfully' });
+  res
+    .status(200)
+    .json({ success: true, message: "Recipe deleted successfully" });
 });
 
 module.exports = {

@@ -14,6 +14,7 @@ A RESTful API for managing a digital cookbook — create, read, update, and dele
 - Full CRUD for recipes
 - Category-based filtering with a database index for fast lookups
 - Schema-level validation (required fields, enums, type checks, min values)
+- **Input sanitization & validation** — XSS prevention via escaping, type checking, length limits
 - Global error handler — server never crashes on bad input
 - Layered architecture: Routes → Controllers → Services → Models
 - Non-blocking async/await for all database operations
@@ -21,23 +22,27 @@ A RESTful API for managing a digital cookbook — create, read, update, and dele
 ## Installation & Setup
 
 1. Clone the repository:
+
    ```bash
    git clone [your-repo-url]
    cd global-kitchen
    ```
 
 2. Install dependencies:
+
    ```bash
    npm install
    ```
 
 3. Create a `.env` file in the root directory:
+
    ```
    PORT=3000
    MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/global-kitchen
    ```
 
 4. Start the server:
+
    ```bash
    # Production
    npm start
@@ -49,12 +54,15 @@ A RESTful API for managing a digital cookbook — create, read, update, and dele
 ## API Endpoints
 
 ### Get all recipes
+
 ```
 GET /recipes
 ```
+
 Optional query param: `?category=Dinner`
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -66,6 +74,7 @@ Optional query param: `?category=Dinner`
 ---
 
 ### Get a single recipe
+
 ```
 GET /recipes/:id
 ```
@@ -73,12 +82,14 @@ GET /recipes/:id
 ---
 
 ### Create a recipe
+
 ```
 POST /recipes
 Content-Type: application/json
 ```
 
 **Body:**
+
 ```json
 {
   "title": "Jollof Rice",
@@ -97,12 +108,14 @@ Valid `category` values: `Breakfast`, `Lunch`, `Dinner`, `Dessert`, `Snack`, `Ap
 ---
 
 ### Update a recipe (partial update supported)
+
 ```
 PATCH /recipes/:id
 Content-Type: application/json
 ```
 
 **Body (any subset of fields):**
+
 ```json
 {
   "cookingTime": 35
@@ -112,6 +125,7 @@ Content-Type: application/json
 ---
 
 ### Delete a recipe
+
 ```
 DELETE /recipes/:id
 ```
@@ -119,6 +133,7 @@ DELETE /recipes/:id
 ## Error Responses
 
 All errors return:
+
 ```json
 {
   "success": false,
@@ -126,11 +141,37 @@ All errors return:
 }
 ```
 
-| Status | Meaning |
-|--------|---------|
-| 400 | Validation error or bad request |
-| 404 | Recipe not found |
-| 500 | Internal server error |
+| Status | Meaning                         |
+| ------ | ------------------------------- |
+| 400    | Validation error or bad request |
+| 404    | Recipe not found                |
+| 500    | Internal server error           |
+
+## Input Sanitization & Validation
+
+All user inputs are validated and sanitized before reaching the database:
+
+- **Trimming** — Removes leading/trailing whitespace
+- **Escaping** — Converts HTML special characters (`<`, `>`, `&`, `"`, `'`) to prevent XSS attacks
+- **Type validation** — Ensures correct data types (strings, arrays, integers)
+- **Length limits** — Title (2-200 chars), Instructions (10-5000 chars)
+- **Enum validation** — Only predefined values accepted for `difficulty` and `category`
+- **Format validation** — MongoDB ObjectId format validated for recipe IDs
+
+**Validation error response:**
+
+```json
+{
+  "success": false,
+  "error": "Validation failed",
+  "details": [
+    {
+      "field": "title",
+      "message": "Title must be at least 2 characters"
+    }
+  ]
+}
+```
 
 ## Project Structure
 
@@ -149,7 +190,8 @@ global-kitchen/
 │   └── recipeModel.js      # Mongoose schema & index
 ├── middleware/
 │   ├── asyncWrapper.js     # Eliminates try/catch repetition
-│   └── errorHandler.js     # Global error handler
+│   ├── errorHandler.js     # Global error handler
+│   └── recipeValidation.js # Input sanitization & validation rules
 ├── .env.example
 ├── .gitignore
 └── package.json
