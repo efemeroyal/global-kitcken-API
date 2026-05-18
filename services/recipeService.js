@@ -1,13 +1,40 @@
 const Recipe = require('../models/recipeModel');
 
 /**
- * Fetch all recipes, with optional category filter.
+ * Fetch all recipes, with optional category filter and pagination.
  * @param {string|undefined} category - optional category to match
- * @returns {Promise<Recipe[]>}
+ * @param {number|undefined} limit - optional items per page
+ * @param {number|undefined} page - optional page number (1-indexed)
+ * @returns {Promise<{data: Recipe[], total: number, page?: number, pages?: number}>}
  */
-const getAllRecipes = async (category) => {
+const getAllRecipes = async (category, limit, page) => {
   const filter = category ? { category } : {};
-  return Recipe.find(filter).sort({ createdAt: -1 });
+  
+  // If pagination is not requested, return all results
+  if (!limit || !page) {
+    const recipes = await Recipe.find(filter).sort({ createdAt: -1 });
+    return {
+      data: recipes,
+      total: recipes.length
+    };
+  }
+  
+  // Calculate pagination
+  const skip = (page - 1) * limit;
+  const total = await Recipe.countDocuments(filter);
+  const pages = Math.ceil(total / limit);
+  
+  const recipes = await Recipe.find(filter)
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .skip(skip);
+  
+  return {
+    data: recipes,
+    total,
+    page,
+    pages
+  };
 };
 
 /**

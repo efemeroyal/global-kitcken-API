@@ -13,6 +13,7 @@ A RESTful API for managing a digital cookbook — create, read, update, and dele
 
 - Full CRUD for recipes
 - Category-based filtering with a database index for fast lookups
+- **Optional pagination** — Controlled via `limit` and `page` query params
 - Schema-level validation (required fields, enums, type checks, min values)
 - **Input sanitization & validation** — XSS prevention via escaping, type checking, length limits
 - **CORS enabled** — Secure cross-origin requests from approved frontend origins
@@ -60,9 +61,11 @@ A RESTful API for managing a digital cookbook — create, read, update, and dele
 GET /recipes
 ```
 
-Optional query param: `?category=Dinner`
+**Optional query params:**
+- `?category=Dinner` — Filter by category
+- `?limit=10&page=1` — Enable pagination (both params required together)
 
-**Response:**
+**Response without pagination:**
 
 ```json
 {
@@ -71,6 +74,27 @@ Optional query param: `?category=Dinner`
   "data": [...]
 }
 ```
+
+**Response with pagination:**
+
+```json
+{
+  "success": true,
+  "count": 10,
+  "data": [...],
+  "pagination": {
+    "page": 1,
+    "pages": 5,
+    "total": 50
+  }
+}
+```
+
+**Examples:**
+- Get all recipes: `GET /recipes`
+- Filter by category: `GET /recipes?category=Dinner`
+- Paginate results: `GET /recipes?limit=10&page=1`
+- Filter + paginate: `GET /recipes?category=Breakfast&limit=5&page=2`
 
 ---
 
@@ -195,6 +219,43 @@ ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173,https://example.com
 **Allowed headers:** `Content-Type`, `Authorization`
 
 Credentials are enabled for cookie-based authentication.
+
+## Pagination
+
+Pagination is **optional** — you control when to use it:
+
+**Without pagination:**
+```bash
+GET /recipes
+GET /recipes?category=Dinner
+```
+Returns all matching recipes in a single response.
+
+**With pagination:**
+```bash
+GET /recipes?limit=10&page=1
+GET /recipes?limit=10&page=2
+GET /recipes?category=Breakfast&limit=5&page=1
+```
+Both `limit` and `page` must be provided together. Returns:
+- `limit`: Items per page (1-100)
+- `page`: Page number (1-indexed)
+- `total`: Total count of matching recipes
+- `pages`: Total number of pages
+
+**Pagination response:**
+```json
+{
+  "success": true,
+  "count": 10,
+  "data": [...],
+  "pagination": {
+    "page": 1,
+    "pages": 5,
+    "total": 50
+  }
+}
+```
 
 ## Project Structure
 

@@ -3,12 +3,32 @@ const asyncWrapper = require("../middleware/asyncWrapper");
 
 /**
  * GET /recipes
- * Optional query param: ?category=Dinner
+ * Optional query params: ?category=Dinner&limit=10&page=1
  */
 const getAllRecipes = asyncWrapper(async (req, res) => {
-  const { category } = req.query;
-  const recipes = await recipeService.getAllRecipes(category);
-  res.status(200).json({ success: true, count: recipes.length, data: recipes });
+  const { category, limit, page } = req.query;
+  const result = await recipeService.getAllRecipes(
+    category,
+    limit ? parseInt(limit) : undefined,
+    page ? parseInt(page) : undefined
+  );
+  
+  // Build response based on whether pagination was used
+  const response = {
+    success: true,
+    count: result.data.length,
+    data: result.data
+  };
+  
+  if (result.page && result.pages) {
+    response.pagination = {
+      page: result.page,
+      pages: result.pages,
+      total: result.total
+    };
+  }
+  
+  res.status(200).json(response);
 });
 
 /**

@@ -156,7 +156,7 @@ const validateRecipeId = [
 ];
 
 /**
- * Validation rules for querying recipes with optional category filter
+ * Validation rules for querying recipes with optional category filter and pagination
  */
 const validateGetRecipes = [
   query("category")
@@ -175,6 +175,26 @@ const validateGetRecipes = [
       "Other",
     ])
     .withMessage("Invalid category"),
+
+  query("limit")
+    .optional()
+    .isInt({ min: 1, max: 100 })
+    .withMessage("Limit must be an integer between 1 and 100"),
+
+  query("page")
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage("Page must be a positive integer"),
+
+  // Custom validation: page requires limit and vice versa
+  query()
+    .custom((value) => {
+      const { limit, page } = value;
+      if ((limit && !page) || (!limit && page)) {
+        throw new Error("Both 'limit' and 'page' must be provided together for pagination");
+      }
+      return true;
+    }),
 
   handleValidationErrors,
 ];
